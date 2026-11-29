@@ -4,7 +4,7 @@ Each envelope stays sealed until its `unlock` time, in its own `timezone`.
 The check runs on the server. `title`, `body`, `song`, and `photos` are not
 sent to the browser before that moment, and not until the envelope is opened.
 
-Times are local, 24-hour ISO. "2027-01-27T00:00:00" is the first moment of
+Times are local, 24-hour ISO. "2027-01-01T00:00:00" is the first moment of
 that day. Leave `song` as "" and `photos` as [] to hide them.
 
     song: a Spotify or YouTube link, for example
@@ -34,8 +34,8 @@ A date alone means 00:00 that morning, Asia/Singapore. Without the matching
 key, preview does nothing.
 
 The dates below are checked by tests/test_letters_lock.py. If you move an
-unlock, update that test too. The placeholder lines are meant to be replaced;
-there is a test that still expects the word PLACEHOLDER until you remove it.
+unlock, update that test too. Months that still say PLACEHOLDER are waiting
+for their real letter. January is already written.
 """
 
 from __future__ import annotations
@@ -72,10 +72,8 @@ SETTINGS = {
     "accent": "#f4efe6",
     # Sidebar icon and the mark under the headline. One place to change the year.
     "headline": "Letters for the year ahead",
-    "intro": (
-        "PLACEHOLDER — welcome line. Clear this if you want the envelopes "
-        "to sit right under the title."
-    ),
+    # January's letter is the welcome, so this line stays empty.
+    "intro": "",
     "page_unlock": "2027-01-01T00:00:00",
     "page_timezone": "Asia/Singapore",
     "default_timezone": "Asia/Singapore",
@@ -91,13 +89,17 @@ LETTERS = [
     letter(
         id="2027-01",
         month="January",
-        label="Birthday + final semester together",
-        unlock="2027-01-27T00:00:00",
+        label="A prelude",
+        unlock="2027-01-01T00:00:00",
         timezone="Asia/Singapore",
-        title="PLACEHOLDER — title for January",
-        body="""PLACEHOLDER — body for January.
+        title="Come back every month",
+        body="""HII MY GORGEOUS AND BEAUTIFUL WIFEY, HAPPY NEW YEAR BAYY. I bet you thought I forgot about this tradition since we have been korea the past 3 weeks and have limited time to do this without you knowing hehe.
 
-Replace this with the letter. A blank line starts a new paragraph.
+With that being said, I wanted to try something new this year and there the various letters for the year ahead! So remember to come back every month for a new letter!! I will update month by month and hopefully this is serve as some sort of a memory lane for us in the future too! You mean the whole world to me my beautiful and I cant wait to spend the rest of our lifes together.
+
+And for this letter today. Can you believe it, our first trip to korea together, our first overseas trip beyond malaysia! I am so grateful and lucky to be able to be with you throughout the whole winter in another coountry and I cant wait to travel with you again in the future perhaps somewhere further hehe.
+
+Happy new year once again my wifeyy, I love you to the moon and back~
 """,
         song="",
         photos=[],

@@ -55,7 +55,7 @@ TINY_PNG = base64.b64decode(
 
 # id, month, label, unlock. Timezone for every shipped letter is Asia/Singapore.
 EXPECTED = [
-    ("2027-01", "January", "Birthday + final semester together", "2027-01-27T00:00:00"),
+    ("2027-01", "January", "A prelude", "2027-01-01T00:00:00"),
     ("2027-02", "February", "Valentine's", "2027-02-14T00:00:00"),
     ("2027-03", "March", "Anniversary", "2027-03-05T00:00:00"),
     ("2027-04", "April", "Mugging together", "2027-04-01T00:00:00"),
@@ -107,16 +107,20 @@ class CalendarTests(unittest.TestCase):
             self.assertTrue(letter["body"].strip())
 
     def test_placeholders_until_the_letters_are_written(self):
-        # Delete this test once a real letter replaces the word PLACEHOLDER.
+        # January is the real prelude. The other months still say PLACEHOLDER.
+        january = next(letter for letter in LETTERS if letter["id"] == "2027-01")
+        self.assertNotIn("PLACEHOLDER", january["title"])
+        self.assertNotIn("PLACEHOLDER", january["body"])
         for letter in LETTERS:
+            if letter["id"] == "2027-01":
+                continue
             self.assertIn("PLACEHOLDER", letter["title"])
             self.assertIn("PLACEHOLDER", letter["body"])
 
     def test_unlock_instants(self):
         cases = [
             ("2026-12-31T23:59:59", []),
-            ("2027-01-01T00:00:00", []),
-            ("2027-01-26T23:59:59", []),
+            ("2027-01-01T00:00:00", _ids(1)),
             ("2027-01-27T00:00:00", _ids(1)),
             ("2027-02-13T23:59:59", _ids(1)),
             ("2027-02-14T00:00:00", _ids(2)),
@@ -141,9 +145,9 @@ class CalendarTests(unittest.TestCase):
                 self.assertEqual(_unlocked(_at(stamp)), expected)
 
     def test_singapore_midnight_is_not_utc_midnight(self):
-        # 27 Jan 2027 00:00 in Singapore is 26 Jan 16:00 UTC.
-        self.assertEqual(_unlocked(datetime(2027, 1, 26, 16, 0, tzinfo=UTC)), ["2027-01"])
-        self.assertEqual(_unlocked(datetime(2027, 1, 26, 15, 59, 59, tzinfo=UTC)), [])
+        # 1 Jan 2027 00:00 in Singapore is 31 Dec 2026 16:00 UTC.
+        self.assertEqual(_unlocked(datetime(2026, 12, 31, 16, 0, tzinfo=UTC)), ["2027-01"])
+        self.assertEqual(_unlocked(datetime(2026, 12, 31, 15, 59, 59, tzinfo=UTC)), [])
 
     def test_page_stays_hidden_until_singapore_new_year(self):
         unlock = SETTINGS["page_unlock"]
@@ -423,19 +427,27 @@ class RenderTests(unittest.TestCase):
 
     def test_real_letters_stay_out_of_the_page_until_opened(self):
         new_year = _at("2027-01-01T00:00:00")
-        bits = compose_page(LETTERS, new_year, "Asia/Singapore", "2027-01", {}, "🤍", True)
-        blob = bits.grid_html + bits.letter_html
+        closed = compose_page(LETTERS, new_year, "Asia/Singapore", None, {}, "🤍", False)
+        january = next(letter for letter in LETTERS if letter["id"] == "2027-01")
+        self.assertNotIn(january["title"], closed.grid_html)
+        self.assertEqual(closed.letter_html, "")
+        self.assertIn("Since 1 Jan 2027", closed.grid_html)
+        self.assertIn("Opens 14 Feb 2027", closed.grid_html)
+        self.assertIn("Opens 5 Mar 2027", closed.grid_html)
+        self.assertIn("Opens 8 Nov 2027", closed.grid_html)
+        self.assertIn("Opens 1 Dec 2027", closed.grid_html)
+        self.assertIn("Valentine", closed.grid_html)
+
+        opened_jan = compose_page(LETTERS, new_year, "Asia/Singapore", "2027-01", {}, "🤍", True)
+        self.assertIn(january["title"], opened_jan.letter_html)
+        self.assertIn(january["body"].strip().splitlines()[0], opened_jan.letter_html)
+        self.assertNotIn(january["title"], opened_jan.grid_html)
         for letter in LETTERS:
+            if letter["id"] == "2027-01":
+                continue
+            blob = opened_jan.grid_html + opened_jan.letter_html
             self.assertNotIn(letter["title"], blob)
             self.assertNotIn(letter["body"].strip().splitlines()[0], blob)
-        self.assertEqual(bits.song, "")
-        self.assertEqual(bits.photos, ())
-        self.assertIn("Opens 27 Jan 2027", bits.grid_html)
-        self.assertIn("Opens 14 Feb 2027", bits.grid_html)
-        self.assertIn("Opens 5 Mar 2027", bits.grid_html)
-        self.assertIn("Opens 8 Nov 2027", bits.grid_html)
-        self.assertIn("Opens 1 Dec 2027", bits.grid_html)
-        self.assertIn("Valentine", bits.grid_html)
 
         valentine = _at("2027-02-14T00:00:00")
         opened = compose_page(LETTERS, valentine, "Asia/Singapore", "2027-02", {}, "🤍", True)
