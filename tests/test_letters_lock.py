@@ -515,9 +515,14 @@ class SongTests(unittest.TestCase):
         self.assertEqual(value, "https://open.spotify.com/embed/playlist/PlAy99")
         kind, value = classify_song("https://youtu.be/abcdefghijk?t=10")
         self.assertEqual(kind, "youtube")
-        self.assertEqual(value, "https://www.youtube-nocookie.com/embed/abcdefghijk")
+        self.assertEqual(
+            value,
+            "https://www.youtube-nocookie.com/embed/abcdefghijk?autoplay=1&start=10",
+        )
         kind, value = classify_song("https://www.youtube.com/shorts/abcdefghijk")
-        self.assertEqual(value, "https://www.youtube-nocookie.com/embed/abcdefghijk")
+        self.assertEqual(
+            value, "https://www.youtube-nocookie.com/embed/abcdefghijk?autoplay=1"
+        )
         kind, value = classify_song("https://example.com/song")
         self.assertEqual((kind, value), ("link", "https://example.com/song"))
         self.assertEqual(classify_song("")[0], "none")

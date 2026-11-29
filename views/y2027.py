@@ -118,7 +118,7 @@ def render_song(url: str) -> None:
             height = 152 if "/track/" in value or "/episode/" in value else 352
             st.iframe(value, height=height)
         elif kind == "youtube":
-            st.iframe(value, height=360)
+            st.iframe(value, height=360, alt="Song for this letter")
         elif kind == "link":
             st.link_button("Play the song", value)
     except Exception:

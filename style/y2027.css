@@ -530,10 +530,109 @@ div[data-testid="stImage"] img {
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
 }
 
+/* The player should stay inside the phone screen and keep a 16:9 frame. */
+[data-testid="stIFrame"],
+iframe.stIFrame {
+    max-width: 100% !important;
+    border: 0;
+    border-radius: 12px;
+}
+
 @media (max-width: 639px) {
+    section.main .block-container {
+        padding-left: 0.8rem !important;
+        padding-right: 0.8rem !important;
+        padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)) !important;
+    }
+
+    .romantic-header {
+        font-size: 1.95rem;
+        letter-spacing: 0;
+        padding: 0 0.35rem;
+        margin-top: 0.2rem;
+    }
+
+    .ny27-banner {
+        font-size: 0.62rem;
+        letter-spacing: 0.06em;
+        line-height: 1.45;
+        padding: 0 0.4rem;
+    }
+
+    .ny27-stage {
+        width: 120px;
+        height: 88px;
+        margin-bottom: 0;
+    }
+
+    .ny27-big {
+        width: 120px;
+        height: 82px;
+    }
+
+    .ny27-big-flap {
+        border-left-width: 60px;
+        border-right-width: 60px;
+        border-top-width: 46px;
+    }
+
     .ny27-paper {
         padding: 1.15rem 1rem 1.25rem;
-        margin-top: -10px;
+        margin-top: -6px;
+    }
+
+    .ny27-title {
+        font-size: 1.55rem;
+    }
+
+    .ny27-body p {
+        font-size: 1.05rem;
+        line-height: 1.7;
+    }
+
+    .ny27-open {
+        align-self: stretch;
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 44px;
+        padding: 0 16px;
+    }
+
+    .ny27-card {
+        min-height: 76px;
+    }
+
+    .ny27-polaroid {
+        width: min(46%, 168px);
+    }
+
+    .ny27-polaroid figcaption {
+        font-size: 1.05rem;
+    }
+
+    [data-testid="stIFrame"],
+    iframe.stIFrame {
+        width: 100% !important;
+        height: 56.25vw !important;
+        max-height: 220px !important;
+        aspect-ratio: 16 / 9;
+    }
+
+    /* Fewer, smaller flakes so the letter stays readable under a thumb. */
+    #wind-rain-overlay > div {
+        font-size: 15px !important;
+        opacity: 0.4 !important;
+    }
+
+    #wind-rain-overlay > div:nth-child(n + 14) {
+        display: none !important;
+    }
+
+    [data-testid="stWidgetLabel"] p,
+    [data-testid="stToggle"] p {
+        white-space: normal !important;
+        line-height: 1.35 !important;
+        overflow-wrap: anywhere;
     }
 }
 

@@ -101,7 +101,8 @@ And for this letter today. Can you believe it, our first trip to korea together,
 
 Happy new year once again my wifeyy, I love you to the moon and back~
 """,
-        song="",
+        # Same New Year's Day performance as the 2024 page. t=10 skips the intro.
+        song="https://www.youtube.com/watch?v=gEHCXl4J9Qo&t=10",
         photos=[],
     ),
     letter(

@@ -14,6 +14,7 @@ _YOUTUBE = re.compile(
     r"youtu\.be/|music\.youtube\.com/watch\?v=)([A-Za-z0-9_-]{6,})"
 )
 _HTTP = re.compile(r"https?://[^\s\"'<>]+")
+_START = re.compile(r"(?:[?&#](?:t|start)=)(\d+)")
 
 
 def classify_song(url: str) -> tuple[str, str]:
@@ -35,7 +36,7 @@ def classify_song(url: str) -> tuple[str, str]:
             return "spotify", f"https://open.spotify.com/embed/{kind}/{sid}"
         video = _YOUTUBE.search(text)
         if video:
-            return "youtube", f"https://www.youtube-nocookie.com/embed/{video.group(1)}"
+            return "youtube", _youtube_embed(video.group(1), text)
         if _HTTP.fullmatch(text):
             return "link", text
         return "none", ""
@@ -46,3 +47,12 @@ def classify_song(url: str) -> tuple[str, str]:
             kind, sid = spot.group(1), spot.group(2)
             return "spotify", f"https://open.spotify.com/embed/{kind}/{sid}"
     return "none", ""
+
+
+def _youtube_embed(video_id: str, page_url: str) -> str:
+    """Start playing when the letter opens. A `t=10` or `start=10` in the link is kept."""
+    query = "autoplay=1"
+    start = _START.search(page_url)
+    if start and int(start.group(1)) > 0:
+        query += f"&start={start.group(1)}"
+    return f"https://www.youtube-nocookie.com/embed/{video_id}?{query}"
