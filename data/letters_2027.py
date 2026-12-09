@@ -1,0 +1,277 @@
+"""2027 letters. This is the only file you edit for words, songs, photos, and dates.
+
+Each envelope stays sealed until its `unlock` time, in its own `timezone`.
+The check runs on the server. `title`, `body`, `song`, and `photos` are not
+sent to the browser before that moment, and not until the envelope is opened.
+
+Times are local, 24-hour ISO. "2027-01-01T00:00:00" is the first moment of
+that day. Leave `song` as "" and `photos` as [] to hide them.
+
+    song: a Spotify or YouTube link, for example
+        "https://open.spotify.com/track/..."
+        "https://www.youtube.com/watch?v=..."
+    photos: paths from the project folder, for example
+        ["assets/letters/june.jpg"]
+
+`timezone` is any IANA name. The default is Asia/Singapore.
+January is Asia/Seoul, so it opens at Korea midnight. February through
+December stay on Asia/Singapore.
+
+The page itself stays hidden until `page_unlock` in `page_timezone`
+(1 Jan 2027, 00:00 Asia/Seoul, which is 31 Dec 2026, 23:00 Asia/Singapore).
+Change those two lines to move the reveal. After that moment the page
+becomes the default. Older years stay in the sidebar.
+
+`heart` is the year mark (sidebar icon and the page). `accent` is the ivory
+used on seals and rules. Placeholder heart: 🤍
+
+Korea pictures are not listed here. Drop them in assets/korea/ and, if you
+want captions, edit assets/korea/captions.toml.
+
+Preview, only with the key in .streamlit/secrets.toml (see the example there):
+
+    ?preview=2027-02-14&key=YOUR_KEY
+    ?preview=2027-02-14T21:30&key=YOUR_KEY
+    ?preview=2026-12-31T22:59&key=YOUR_KEY
+    ?preview=2026-12-31T23:00&key=YOUR_KEY
+
+The preview clock is `preview_timezone` (Asia/Singapore). The "Previewing …"
+line names that zone. The page appears on `page_timezone`. A date alone means
+00:00 that morning in Singapore. `?preview=2026-12-31T22:59` is still the old site.
+`?preview=2026-12-31T23:00` is Korea midnight: the page appears and January
+opens. `?preview=2027-01-01` is an hour later, so January is open and
+February stays sealed. Without the matching key, preview does nothing.
+
+The dates below are checked by tests/test_letters_lock.py. If you move an
+unlock, update that test too. Months that still say PLACEHOLDER are waiting
+for their real letter. January is already written.
+"""
+
+from __future__ import annotations
+
+
+def letter(
+    *,
+    id: str,
+    month: str,
+    label: str,
+    unlock: str,
+    title: str,
+    body: str,
+    timezone: str = "Asia/Singapore",
+    song: str = "",
+    photos: list | None = None,
+) -> dict:
+    """One envelope. Edit the arguments; you don't need to touch the page code."""
+    return {
+        "id": id,
+        "month": month,
+        "label": label,
+        "unlock": unlock,
+        "timezone": timezone,
+        "title": title,
+        "body": body,
+        "song": song,
+        "photos": [] if photos is None else list(photos),
+    }
+
+
+SETTINGS = {
+    "heart": "🤍",
+    "accent": "#f4efe6",
+    # Sidebar icon and the mark under the headline. One place to change the year.
+    "headline": "Letters for the year ahead",
+    # January's letter is the welcome, so this line stays empty.
+    "intro": "",
+    # First moment the 2027 page appears and becomes the default year.
+    # Local time in page_timezone: Korea midnight, one hour before Singapore.
+    "page_unlock": "2027-01-01T00:00:00",
+    "page_timezone": "Asia/Seoul",
+    "default_timezone": "Asia/Singapore",
+    # ?preview= is read in this zone, and the banner names it. Singapore,
+    # so a date is midnight there, where February–December open.
+    "preview_timezone": "Asia/Singapore",
+    "reveal_prompt": "click only if you're daring enough to see whats on the other side",
+    "korea_title": "Korea",
+    "korea_dates": "Dec 2026 – Jan 2027",
+    # Optional sentence under the Korea title. Leave "" to hide it.
+    "korea_note": "",
+}
+
+
+LETTERS = [
+    letter(
+        id="2027-01",
+        month="January",
+        label="A prelude",
+        unlock="2027-01-01T00:00:00",
+        # Same instant as the page: midnight in Korea, 23:00 the evening before in Singapore.
+        timezone="Asia/Seoul",
+        title="Come back every month",
+        body="""HII MY GORGEOUS AND BEAUTIFUL WIFEY, HAPPY NEW YEAR BAYY. I bet you thought I forgot about this tradition since we have been korea the past 3 weeks and have limited time to do this without you knowing hehe.
+
+With that being said, I wanted to try something new this year and there the various letters for the year ahead! So remember to come back every month for a new letter!! I will update month by month and hopefully this is serve as some sort of a memory lane for us in the future too! You mean the whole world to me my beautiful and I cant wait to spend the rest of our lifes together.
+
+And for this letter today. Can you believe it, our first trip to korea together, our first overseas trip beyond malaysia! I am so grateful and lucky to be able to be with you throughout the whole winter in another coountry and I cant wait to travel with you again in the future perhaps somewhere further hehe.
+
+Happy new year once again my wifeyy, I love you to the moon and back~
+""",
+        # Same New Year's Day performance as the 2024 page. t=10 skips the intro.
+        song="https://www.youtube.com/watch?v=gEHCXl4J9Qo&t=10",
+        photos=[],
+    ),
+    letter(
+        id="2027-02",
+        month="February",
+        label="Valentine's",
+        unlock="2027-02-14T00:00:00",
+        timezone="Asia/Singapore",
+        title="PLACEHOLDER — title for February",
+        body="""PLACEHOLDER — body for February.
+
+Replace this with the letter. A blank line starts a new paragraph.
+""",
+        song="",
+        photos=[],
+    ),
+    letter(
+        id="2027-03",
+        month="March",
+        label="Anniversary",
+        unlock="2027-03-05T00:00:00",
+        timezone="Asia/Singapore",
+        title="PLACEHOLDER — title for March",
+        body="""PLACEHOLDER — body for March.
+
+Replace this with the letter. A blank line starts a new paragraph.
+""",
+        song="",
+        photos=[],
+    ),
+    letter(
+        id="2027-04",
+        month="April",
+        label="Mugging together",
+        unlock="2027-04-01T00:00:00",
+        timezone="Asia/Singapore",
+        title="PLACEHOLDER — title for April",
+        body="""PLACEHOLDER — body for April.
+
+Replace this with the letter. A blank line starts a new paragraph.
+""",
+        song="",
+        photos=[],
+    ),
+    letter(
+        id="2027-05",
+        month="May",
+        label="Your final finals",
+        unlock="2027-05-01T00:00:00",
+        timezone="Asia/Singapore",
+        title="PLACEHOLDER — title for May",
+        body="""PLACEHOLDER — body for May.
+
+Replace this with the letter. A blank line starts a new paragraph.
+""",
+        song="",
+        photos=[],
+    ),
+    letter(
+        id="2027-06",
+        month="June",
+        label="Start of your career",
+        unlock="2027-06-01T00:00:00",
+        timezone="Asia/Singapore",
+        title="PLACEHOLDER — title for June",
+        body="""PLACEHOLDER — body for June.
+
+Replace this with the letter. A blank line starts a new paragraph.
+""",
+        song="",
+        photos=[],
+    ),
+    letter(
+        id="2027-07",
+        month="July",
+        label="Open when",
+        unlock="2027-07-01T00:00:00",
+        timezone="Asia/Singapore",
+        title="PLACEHOLDER — title for July",
+        body="""PLACEHOLDER — body for July.
+
+Replace this with the letter. A blank line starts a new paragraph.
+""",
+        song="",
+        photos=[],
+    ),
+    letter(
+        id="2027-08",
+        month="August",
+        label="Your convocation",
+        unlock="2027-08-01T00:00:00",
+        timezone="Asia/Singapore",
+        title="PLACEHOLDER — title for August",
+        body="""PLACEHOLDER — body for August.
+
+Replace this with the letter. A blank line starts a new paragraph.
+""",
+        song="",
+        photos=[],
+    ),
+    letter(
+        id="2027-09",
+        month="September",
+        label="Open when",
+        unlock="2027-09-01T00:00:00",
+        timezone="Asia/Singapore",
+        title="PLACEHOLDER — title for September",
+        body="""PLACEHOLDER — body for September.
+
+Replace this with the letter. A blank line starts a new paragraph.
+""",
+        song="",
+        photos=[],
+    ),
+    letter(
+        id="2027-10",
+        month="October",
+        label="Open when",
+        unlock="2027-10-01T00:00:00",
+        timezone="Asia/Singapore",
+        title="PLACEHOLDER — title for October",
+        body="""PLACEHOLDER — body for October.
+
+Replace this with the letter. A blank line starts a new paragraph.
+""",
+        song="",
+        photos=[],
+    ),
+    letter(
+        id="2027-11",
+        month="November",
+        label="Your birthday",
+        unlock="2027-11-08T00:00:00",
+        timezone="Asia/Singapore",
+        title="PLACEHOLDER — title for November",
+        body="""PLACEHOLDER — body for November.
+
+Replace this with the letter. A blank line starts a new paragraph.
+""",
+        song="",
+        photos=[],
+    ),
+    letter(
+        id="2027-12",
+        month="December",
+        label="Closing the year",
+        unlock="2027-12-01T00:00:00",
+        timezone="Asia/Singapore",
+        title="PLACEHOLDER — title for December",
+        body="""PLACEHOLDER — body for December.
+
+Replace this with the letter. A blank line starts a new paragraph.
+""",
+        song="",
+        photos=[],
+    ),
+]
