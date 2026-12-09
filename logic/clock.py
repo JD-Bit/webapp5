@@ -1,4 +1,10 @@
-"""The clock the running app should trust: real now, or an authorized preview."""
+"""The clock the running app should trust: real now, or an authorized preview.
+
+Preview text is read in `preview_timezone` (Asia/Singapore). That is the zone
+named on the "Previewing …" line. The year appears on `page_timezone`, so
+Korea midnight can open the page while a preview date still means Singapore
+midnight.
+"""
 
 from __future__ import annotations
 
@@ -60,12 +66,26 @@ def load_preview_key() -> str | None:
         return None
 
 
+def preview_clock_zone(settings: dict) -> tuple[ZoneInfo, str]:
+    """Zone for `?preview=` times, and the name shown on the preview banner.
+
+    `preview_timezone` wins. If it is missing, `default_timezone` is used.
+    The year itself appears at `page_unlock` in `page_timezone`.
+    """
+    name = settings.get("preview_timezone")
+    if not isinstance(name, str) or not name.strip():
+        name = settings.get("default_timezone")
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("preview timezone is missing")
+    name = name.strip()
+    return ZoneInfo(name), name
+
+
 def current_clock() -> Clock:
     from data.letters_2027 import SETTINGS
     import streamlit as st
 
-    tzname = str(SETTINGS["page_timezone"])
-    zone = ZoneInfo(tzname)
+    zone, tzname = preview_clock_zone(SETTINGS)
     real_now = datetime.now(zone)
     return resolve_clock(
         real_now,

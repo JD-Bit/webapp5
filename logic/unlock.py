@@ -2,7 +2,7 @@
 
 All datetimes that cross a boundary are timezone-aware. A letter unlocks at
 its own local `unlock` instant (inclusive). The page unlock is separate and
-uses the year timezone, Asia/Singapore unless the settings say otherwise.
+uses `page_timezone` from the year settings (Asia/Seoul for 2027).
 """
 
 from __future__ import annotations

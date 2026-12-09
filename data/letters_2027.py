@@ -14,10 +14,13 @@ that day. Leave `song` as "" and `photos` as [] to hide them.
         ["assets/letters/june.jpg"]
 
 `timezone` is any IANA name. The default is Asia/Singapore.
+January is Asia/Seoul, so it opens at Korea midnight. February through
+December stay on Asia/Singapore.
 
-The page itself stays hidden until `page_unlock` (1 Jan 2027, 00:00
-Asia/Singapore). After that it becomes the default page. Older years stay
-in the sidebar.
+The page itself stays hidden until `page_unlock` in `page_timezone`
+(1 Jan 2027, 00:00 Asia/Seoul, which is 31 Dec 2026, 23:00 Asia/Singapore).
+Change those two lines to move the reveal. After that moment the page
+becomes the default. Older years stay in the sidebar.
 
 `heart` is the year mark (sidebar icon and the page). `accent` is the ivory
 used on seals and rules. Placeholder heart: 🤍
@@ -29,9 +32,15 @@ Preview, only with the key in .streamlit/secrets.toml (see the example there):
 
     ?preview=2027-02-14&key=YOUR_KEY
     ?preview=2027-02-14T21:30&key=YOUR_KEY
+    ?preview=2026-12-31T22:59&key=YOUR_KEY
+    ?preview=2026-12-31T23:00&key=YOUR_KEY
 
-A date alone means 00:00 that morning, Asia/Singapore. Without the matching
-key, preview does nothing.
+The preview clock is `preview_timezone` (Asia/Singapore). The "Previewing …"
+line names that zone. The page appears on `page_timezone`. A date alone means
+00:00 that morning in Singapore. `?preview=2026-12-31T22:59` is still the old site.
+`?preview=2026-12-31T23:00` is Korea midnight: the page appears and January
+opens. `?preview=2027-01-01` is an hour later, so January is open and
+February stays sealed. Without the matching key, preview does nothing.
 
 The dates below are checked by tests/test_letters_lock.py. If you move an
 unlock, update that test too. Months that still say PLACEHOLDER are waiting
@@ -74,9 +83,14 @@ SETTINGS = {
     "headline": "Letters for the year ahead",
     # January's letter is the welcome, so this line stays empty.
     "intro": "",
+    # First moment the 2027 page appears and becomes the default year.
+    # Local time in page_timezone: Korea midnight, one hour before Singapore.
     "page_unlock": "2027-01-01T00:00:00",
-    "page_timezone": "Asia/Singapore",
+    "page_timezone": "Asia/Seoul",
     "default_timezone": "Asia/Singapore",
+    # ?preview= is read in this zone, and the banner names it. Singapore,
+    # so a date is midnight there, where February–December open.
+    "preview_timezone": "Asia/Singapore",
     "reveal_prompt": "click only if you're daring enough to see whats on the other side",
     "korea_title": "Korea",
     "korea_dates": "Dec 2026 – Jan 2027",
@@ -91,7 +105,8 @@ LETTERS = [
         month="January",
         label="A prelude",
         unlock="2027-01-01T00:00:00",
-        timezone="Asia/Singapore",
+        # Same instant as the page: midnight in Korea, 23:00 the evening before in Singapore.
+        timezone="Asia/Seoul",
         title="Come back every month",
         body="""HII MY GORGEOUS AND BEAUTIFUL WIFEY, HAPPY NEW YEAR BAYY. I bet you thought I forgot about this tradition since we have been korea the past 3 weeks and have limited time to do this without you knowing hehe.
 
