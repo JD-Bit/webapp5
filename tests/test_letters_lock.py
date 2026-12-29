@@ -714,16 +714,22 @@ class KoreaTests(unittest.TestCase):
         self.assertTrue((folder / "captions.toml").is_file())
         self.assertEqual(
             [path.name for path in list_image_files(folder)],
-            ["01-first-trip.jpg", "02-the-meal.jpg", "03-first-snow.jpg"],
+            [
+                "01-first-flight.gif",
+                "02-first-trip.jpg",
+                "03-the-meal.jpg",
+                "04-first-snow.jpg",
+            ],
         )
         captions, error = read_captions(folder / "captions.toml")
         self.assertIsNone(error)
         self.assertEqual(
             captions,
             {
-                "01-first-trip.jpg": "Our first trip past Malaysia",
-                "02-the-meal.jpg": "This was the meal",
-                "03-first-snow.jpg": "First snow, spent together",
+                "01-first-flight.gif": "First Flight, heading to korea!",
+                "02-first-trip.jpg": "Our first trip past Malaysia",
+                "03-the-meal.jpg": "This was the meal",
+                "04-first-snow.jpg": "First snow, spent together",
             },
         )
 
