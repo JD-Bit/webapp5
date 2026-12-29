@@ -709,13 +709,22 @@ class KoreaTests(unittest.TestCase):
             self.assertIsNone(safe_photo_path(root, "linked.png"))
             self.assertIsNone(safe_photo_path(root, "https://example.com/a.png"))
 
-    def test_shipped_korea_folder_starts_empty(self):
+    def test_shipped_korea_folder_has_the_trip_pictures(self):
         folder = ROOT / "assets" / "korea"
         self.assertTrue((folder / "captions.toml").is_file())
-        self.assertEqual(list_image_files(folder), [])
+        self.assertEqual(
+            [path.name for path in list_image_files(folder)],
+            ["01-first-trip.jpg", "02-the-meal.jpg"],
+        )
         captions, error = read_captions(folder / "captions.toml")
-        self.assertEqual(captions, {})
         self.assertIsNone(error)
+        self.assertEqual(
+            captions,
+            {
+                "01-first-trip.jpg": "Our first trip past Malaysia",
+                "02-the-meal.jpg": "This was the meal",
+            },
+        )
 
 
 if __name__ == "__main__":
