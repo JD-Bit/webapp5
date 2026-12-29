@@ -151,7 +151,7 @@ Replace this with the letter. A blank line starts a new paragraph.
     letter(
         id="2027-04",
         month="April",
-        label="Mugging together",
+        label="Open when",
         unlock="2027-04-01T00:00:00",
         timezone="Asia/Singapore",
         title="PLACEHOLDER — title for April",
@@ -165,7 +165,7 @@ Replace this with the letter. A blank line starts a new paragraph.
     letter(
         id="2027-05",
         month="May",
-        label="Your final finals",
+        label="Open when",
         unlock="2027-05-01T00:00:00",
         timezone="Asia/Singapore",
         title="PLACEHOLDER — title for May",
@@ -179,7 +179,7 @@ Replace this with the letter. A blank line starts a new paragraph.
     letter(
         id="2027-06",
         month="June",
-        label="Start of your career",
+        label="Open when",
         unlock="2027-06-01T00:00:00",
         timezone="Asia/Singapore",
         title="PLACEHOLDER — title for June",
