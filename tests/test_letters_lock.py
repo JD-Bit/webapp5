@@ -716,9 +716,10 @@ class KoreaTests(unittest.TestCase):
             [path.name for path in list_image_files(folder)],
             [
                 "01-first-flight.gif",
-                "02-first-coffee.jpg",
-                "03-the-meal.jpg",
-                "04-first-snow.jpg",
+                "02-the-meal.jpg",
+                "03-first-aquarium.jpg",
+                "04-first-coffee.jpg",
+                "05-first-snow.jpg",
             ],
         )
         captions, error = read_captions(folder / "captions.toml")
@@ -727,9 +728,10 @@ class KoreaTests(unittest.TestCase):
             captions,
             {
                 "01-first-flight.gif": "First flight together, past malaysia",
-                "02-first-coffee.jpg": "First coffee in korea!",
-                "03-the-meal.jpg": "This was the meal",
-                "04-first-snow.jpg": "First snow, spent together",
+                "02-the-meal.jpg": "This was the meal",
+                "03-first-aquarium.jpg": "First aquarium visit",
+                "04-first-coffee.jpg": "First coffee in korea!",
+                "05-first-snow.jpg": "First snow, spent together",
             },
         )
 
