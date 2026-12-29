@@ -726,7 +726,7 @@ class KoreaTests(unittest.TestCase):
         self.assertEqual(
             captions,
             {
-                "01-first-flight.gif": "First Flight, heading to korea!",
+                "01-first-flight.gif": "First flight together, past malaysia",
                 "02-first-coffee.jpg": "First coffee in korea!",
                 "03-the-meal.jpg": "This was the meal",
                 "04-first-snow.jpg": "First snow, spent together",
