@@ -434,6 +434,10 @@
     line-height: 1.6;
 }
 
+.ny27-korea-note {
+    margin: 1.1rem auto 0.2rem;
+}
+
 .ny27-wall {
     display: flex;
     flex-wrap: wrap;

@@ -142,9 +142,6 @@ def wall_html(
         )
     if dates.strip():
         parts.append(f'<p class="ny27-korea-dates">{_esc(dates.strip())}</p>')
-    if note.strip():
-        note_html = "<br>".join(_esc(line) for line in note.strip().splitlines())
-        parts.append(f'<p class="ny27-korea-note">{note_html}</p>')
     if caption_error:
         parts.append(f'<p class="ny27-korea-warn">{_esc(caption_error)}</p>')
 
@@ -180,5 +177,8 @@ def wall_html(
                 f"{caption_html}</figure>"
             )
         parts.append(f'<div class="ny27-wall">{"".join(cards)}</div>')
+    if note.strip():
+        note_html = "<br>".join(_esc(line) for line in note.strip().splitlines())
+        parts.append(f'<p class="ny27-korea-note">{note_html}</p>')
     parts.append("</section>")
     return "".join(parts)

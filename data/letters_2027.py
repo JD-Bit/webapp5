@@ -94,8 +94,12 @@ SETTINGS = {
     "reveal_prompt": "click only if you're daring enough to see whats on the other side",
     "korea_title": "Korea",
     "korea_dates": "Dec 2026 – Jan 2027",
-    # Optional sentence under the Korea title. Leave "" to hide it.
-    "korea_note": "",
+    # Optional line after the Korea pictures. Leave "" to hide it.
+    "korea_note": (
+        "This trips contains many firsts, to many to be even be counted. "
+        "And I would not trade anything in the world for it. "
+        "Cheers to many more trips together my one and only perfect wifey"
+    ),
 }
 
 

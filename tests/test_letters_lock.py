@@ -667,8 +667,9 @@ class KoreaTests(unittest.TestCase):
         empty = wall_html("Korea", "Dec 2026 – Jan 2027", "", [], None)
         self.assertIn("No pictures yet.", empty)
         self.assertNotIn("<img", empty)
-        noted = wall_html("Korea", "Dec 2026 – Jan 2027", "A note", [], None)
+        noted = wall_html("Korea", "Dec 2026 – Jan 2027", "A note", shots[:1], None)
         self.assertIn("A note", noted)
+        self.assertLess(noted.find("ny27-wall"), noted.find("A note"))
         blank = wall_html("Korea", "Dec 2026 – Jan 2027", "", [], None)
         self.assertNotIn("A note", blank)
 
