@@ -84,10 +84,20 @@ def href_for(open_id: str | None, keep: dict[str, str]) -> str:
     return "?" + urlencode(pairs, quote_via=quote)
 
 
-def header_html(headline: str, heart: str, intro: str, banner: str | None) -> str:
+def header_html(
+    headline: str,
+    heart: str,
+    intro: str,
+    banner: str | None,
+    image_src: str = "",
+) -> str:
     parts = ['<div class="ny27-top">']
     if banner:
         parts.append(f'<p class="ny27-banner">{_esc(banner)}</p>')
+    if image_src.startswith("data:image/"):
+        parts.append(
+            f'<img class="ny27-hero" src="{_esc(image_src)}" alt="Happy New Year">'
+        )
     parts.append(
         f'<div class="romantic-header" role="heading" aria-level="1">{_esc(headline)}</div>'
     )

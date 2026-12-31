@@ -1,5 +1,6 @@
 """Letters for the year ahead. Content reaches the page only through compose_page."""
 
+import base64
 from pathlib import Path
 
 import streamlit as st
@@ -142,6 +143,32 @@ def render_photos(photos: tuple[str, ...]) -> None:
             st.caption("One photo for this letter couldn't be shown.")
 
 
+_IMAGE_TYPES = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+    ".gif": "image/gif",
+}
+
+
+def header_image_src() -> str:
+    """Data URI for the picture above the headline, or "" if it can't be shown."""
+    path = safe_photo_path(ROOT, str(SETTINGS.get("header_image") or ""))
+    if path is None:
+        return ""
+    mime = _IMAGE_TYPES.get(path.suffix.lower())
+    if not mime:
+        return ""
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        return ""
+    if not raw or len(raw) > 6_000_000:
+        return ""
+    return f"data:{mime};base64," + base64.b64encode(raw).decode("ascii")
+
+
 def load_korea() -> str:
     captions, error = read_captions(KOREA_DIR / "captions.toml")
     shots = []
@@ -208,6 +235,7 @@ show_html(
         str(SETTINGS.get("heart") or ""),
         str(SETTINGS.get("intro") or ""),
         clock.banner if clock.previewing else None,
+        header_image_src(),
     )
 )
 

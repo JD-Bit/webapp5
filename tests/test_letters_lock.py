@@ -96,6 +96,8 @@ class CalendarTests(unittest.TestCase):
         self.assertEqual(SETTINGS["page_timezone"], "Asia/Seoul")
         self.assertEqual(SETTINGS["default_timezone"], "Asia/Singapore")
         self.assertEqual(SETTINGS["preview_timezone"], "Asia/Singapore")
+        self.assertEqual(SETTINGS["header_image"], "assets/happy-new-year.jpg")
+        self.assertTrue((ROOT / SETTINGS["header_image"]).is_file())
         self.assertEqual(safe_accent(SETTINGS["accent"]), SETTINGS["accent"])
         for letter, expected in zip(LETTERS, EXPECTED):
             id_, month, label, unlock = expected
@@ -619,6 +621,18 @@ class RenderTests(unittest.TestCase):
         self.assertNotIn("<script>", header)
         self.assertIn("&lt;script&gt;", header)
         self.assertIn("🤍", header)
+        pictured = header_html(
+            "Letters for the year ahead",
+            "🤍",
+            "",
+            None,
+            "data:image/jpeg;base64,abc",
+        )
+        self.assertIn('class="ny27-hero"', pictured)
+        self.assertLess(pictured.find("ny27-hero"), pictured.find("Letters for the year ahead"))
+        rejected = header_html("Letters", "🤍", "", None, "javascript:alert(1)")
+        self.assertNotIn("ny27-hero", rejected)
+        self.assertNotIn("javascript:", rejected)
         self.assertEqual(safe_accent("#fff"), "#fff")
         self.assertEqual(safe_accent("#f4efe6"), "#f4efe6")
         self.assertEqual(safe_accent("red"), "#f4efe6")
