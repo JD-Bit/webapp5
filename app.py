@@ -16,7 +16,7 @@ paths = {
 }
 
 # 2027 stays out of the sidebar until page_unlock in page_timezone
-# (1 Jan 2027, 00:00 Asia/Seoul — 31 Dec 2026, 23:00 Asia/Singapore).
+# (31 Dec 2026, 00:00 Asia/Seoul). January has no midnight lock.
 # Preview (?preview=YYYY-MM-DD&key=...) is read in preview_timezone
 # (Asia/Singapore) and only works with the secret in .streamlit/secrets.toml.
 # If the clock fails, 2026 stays the default.

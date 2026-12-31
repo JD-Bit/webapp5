@@ -54,9 +54,10 @@ TINY_PNG = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
 )
 
-# id, month, label, unlock. January is Asia/Seoul. The other months are Asia/Singapore.
+# id, month, label, unlock. January is Asia/Seoul and already open.
+# The other months are Asia/Singapore.
 EXPECTED = [
-    ("2027-01", "January", "A prelude", "2027-01-01T00:00:00"),
+    ("2027-01", "January", "A prelude", "2026-12-31T00:00:00"),
     ("2027-02", "February", "Valentine's", "2027-02-14T00:00:00"),
     ("2027-03", "March", "Anniversary", "2027-03-05T00:00:00"),
     ("2027-04", "April", "Open when", "2027-04-01T00:00:00"),
@@ -91,7 +92,7 @@ class CalendarTests(unittest.TestCase):
     def test_shipped_letters_match_the_year(self):
         self.assertEqual(len(LETTERS), 12)
         self.assertEqual(SETTINGS["heart"], "🤍")
-        self.assertEqual(SETTINGS["page_unlock"], "2027-01-01T00:00:00")
+        self.assertEqual(SETTINGS["page_unlock"], "2026-12-31T00:00:00")
         self.assertEqual(SETTINGS["page_timezone"], "Asia/Seoul")
         self.assertEqual(SETTINGS["default_timezone"], "Asia/Singapore")
         self.assertEqual(SETTINGS["preview_timezone"], "Asia/Singapore")
@@ -124,8 +125,11 @@ class CalendarTests(unittest.TestCase):
 
     def test_unlock_instants(self):
         cases = [
-            ("2026-12-31T22:59:00", []),
-            ("2026-12-31T22:59:59", []),
+            ("2026-12-30T22:59:00", []),
+            ("2026-12-30T22:59:59", []),
+            ("2026-12-30T23:00:00", _ids(1)),
+            ("2026-12-31T00:00:00", _ids(1)),
+            ("2026-12-31T22:59:00", _ids(1)),
             ("2026-12-31T23:00:00", _ids(1)),
             ("2027-01-01T00:00:00", _ids(1)),
             ("2027-01-27T00:00:00", _ids(1)),
@@ -151,34 +155,42 @@ class CalendarTests(unittest.TestCase):
             with self.subTest(stamp=stamp):
                 self.assertEqual(_unlocked(_at(stamp)), expected)
 
-    def test_korea_midnight_is_not_utc_or_singapore_midnight(self):
-        # 1 Jan 2027 00:00 Asia/Seoul is 31 Dec 2026 15:00 UTC and 23:00 in Singapore.
-        self.assertEqual(_unlocked(datetime(2026, 12, 31, 14, 59, tzinfo=UTC)), [])
-        self.assertEqual(_unlocked(datetime(2026, 12, 31, 14, 59, 59, tzinfo=UTC)), [])
-        self.assertEqual(_unlocked(datetime(2026, 12, 31, 15, 0, tzinfo=UTC)), ["2027-01"])
-        self.assertEqual(_unlocked(_at("2026-12-31T22:59:00")), [])
-        self.assertEqual(_unlocked(_at("2026-12-31T22:59:59")), [])
+    def test_january_is_open_before_korea_midnight(self):
+        # 31 Dec 2026 00:00 Asia/Seoul is 30 Dec 2026 15:00 UTC and 23:00 in Singapore.
+        self.assertEqual(_unlocked(datetime(2026, 12, 30, 14, 59, tzinfo=UTC)), [])
+        self.assertEqual(_unlocked(datetime(2026, 12, 30, 14, 59, 59, tzinfo=UTC)), [])
+        self.assertEqual(_unlocked(datetime(2026, 12, 30, 15, 0, tzinfo=UTC)), ["2027-01"])
+        self.assertEqual(_unlocked(_at("2026-12-30T22:59:00")), [])
+        self.assertEqual(_unlocked(_at("2026-12-30T22:59:59")), [])
+        self.assertEqual(_unlocked(_at("2026-12-30T23:00:00")), ["2027-01"])
+        # The morning of 31 Dec, and Korea midnight, both already have January open.
+        self.assertEqual(_unlocked(_at("2026-12-31T10:00:00")), ["2027-01"])
+        self.assertEqual(_unlocked(_at("2026-12-31T22:59:00")), ["2027-01"])
         self.assertEqual(_unlocked(_at("2026-12-31T23:00:00")), ["2027-01"])
-        # Singapore midnight on 1 Jan is an hour later. January is already open.
         self.assertEqual(_unlocked(_at("2027-01-01T00:00:00")), ["2027-01"])
-        self.assertEqual(_unlocked(datetime(2026, 12, 31, 16, 0, tzinfo=UTC)), ["2027-01"])
-        seoul_midnight = datetime(2027, 1, 1, 0, 0, tzinfo=SEOUL)
-        self.assertEqual(_unlocked(seoul_midnight), ["2027-01"])
-        self.assertEqual(_unlocked(seoul_midnight - timedelta(seconds=1)), [])
+        seoul_open = datetime(2026, 12, 31, 0, 0, tzinfo=SEOUL)
+        self.assertEqual(_unlocked(seoul_open), ["2027-01"])
+        self.assertEqual(_unlocked(seoul_open - timedelta(seconds=1)), [])
+        korea_midnight = datetime(2027, 1, 1, 0, 0, tzinfo=SEOUL)
+        self.assertEqual(_unlocked(korea_midnight), ["2027-01"])
+        self.assertEqual(_unlocked(korea_midnight - timedelta(seconds=1)), ["2027-01"])
 
-    def test_page_stays_hidden_until_korea_new_year(self):
+    def test_page_is_open_on_the_morning_of_31_december(self):
         unlock = SETTINGS["page_unlock"]
         zone = SETTINGS["page_timezone"]
         hidden = [
-            _at("2026-12-31T22:59:00"),
-            _at("2026-12-31T22:59:59"),
-            datetime(2026, 12, 31, 14, 59, tzinfo=UTC),
-            datetime(2026, 12, 31, 14, 59, 59, tzinfo=UTC),
-            datetime(2026, 12, 31, 23, 59, 59, tzinfo=SEOUL),
+            _at("2026-12-30T22:59:00"),
+            _at("2026-12-30T22:59:59"),
+            datetime(2026, 12, 30, 14, 59, tzinfo=UTC),
+            datetime(2026, 12, 30, 14, 59, 59, tzinfo=UTC),
+            datetime(2026, 12, 30, 23, 59, 59, tzinfo=SEOUL),
         ]
         visible = [
+            _at("2026-12-30T23:00:00"),
+            datetime(2026, 12, 30, 15, 0, tzinfo=UTC),
+            datetime(2026, 12, 31, 0, 0, tzinfo=SEOUL),
+            _at("2026-12-31T10:00:00"),
             _at("2026-12-31T23:00:00"),
-            datetime(2026, 12, 31, 15, 0, tzinfo=UTC),
             datetime(2027, 1, 1, 0, 0, tzinfo=SEOUL),
             _at("2027-01-01T00:00:00"),
         ]
@@ -389,11 +401,15 @@ class PreviewTests(unittest.TestCase):
         self.assertFalse(year_is_open(denied.instant, unlock, zone))
         allowed = resolve_clock(real, "2027-03-05", "secret", "secret", SG, "Asia/Singapore")
         self.assertTrue(year_is_open(allowed.instant, unlock, zone))
-        # Midnight on 31 Dec, Singapore time, is still before Korea midnight.
-        still_early = resolve_clock(real, "2026-12-31", "secret", "secret", SG, "Asia/Singapore")
+        # Midnight on 30 Dec, Singapore time, is still before the page opens.
+        still_early = resolve_clock(real, "2026-12-30", "secret", "secret", SG, "Asia/Singapore")
         self.assertFalse(year_is_open(still_early.instant, unlock, zone))
+        # The morning of 31 Dec already shows the page, with January ready.
+        morning = resolve_clock(real, "2026-12-31T10:00", "secret", "secret", SG, "Asia/Singapore")
+        self.assertTrue(year_is_open(morning.instant, unlock, zone))
+        self.assertEqual(_unlocked(morning.instant), ["2027-01"])
 
-    def test_preview_clock_is_singapore_and_can_stand_on_the_korea_boundary(self):
+    def test_preview_clock_is_singapore_and_can_stand_on_the_page_boundary(self):
         zone, name = preview_clock_zone(SETTINGS)
         self.assertEqual(name, "Asia/Singapore")
         self.assertEqual(zone, SG)
@@ -408,20 +424,25 @@ class PreviewTests(unittest.TestCase):
         unlock = SETTINGS["page_unlock"]
         page_zone = SETTINGS["page_timezone"]
 
-        before = resolve_clock(real, "2026-12-31T22:59", "secret", "secret", zone, name)
+        before = resolve_clock(real, "2026-12-30T22:59", "secret", "secret", zone, name)
         self.assertTrue(before.previewing)
-        self.assertEqual(before.instant, _at("2026-12-31T22:59:00"))
+        self.assertEqual(before.instant, _at("2026-12-30T22:59:00"))
         self.assertFalse(year_is_open(before.instant, unlock, page_zone))
         self.assertEqual(_unlocked(before.instant), [])
-        self.assertEqual(before.banner, "Previewing 31 Dec 2026, 10:59 PM (Asia/Singapore)")
+        self.assertEqual(before.banner, "Previewing 30 Dec 2026, 10:59 PM (Asia/Singapore)")
 
-        after = resolve_clock(real, "2026-12-31T23:00", "secret", "secret", zone, name)
-        self.assertEqual(after.instant, _at("2026-12-31T23:00:00"))
+        after = resolve_clock(real, "2026-12-30T23:00", "secret", "secret", zone, name)
+        self.assertEqual(after.instant, _at("2026-12-30T23:00:00"))
         self.assertTrue(year_is_open(after.instant, unlock, page_zone))
         self.assertEqual(_unlocked(after.instant), ["2027-01"])
-        self.assertEqual(after.banner, "Previewing 31 Dec 2026, 11:00 PM (Asia/Singapore)")
+        self.assertEqual(after.banner, "Previewing 30 Dec 2026, 11:00 PM (Asia/Singapore)")
 
-        # Date-only 1 Jan is an hour after the reveal: January open, February sealed.
+        # Korea midnight no longer gates January. The page and January are already open.
+        korea_eve = resolve_clock(real, "2026-12-31T23:00", "secret", "secret", zone, name)
+        self.assertTrue(year_is_open(korea_eve.instant, unlock, page_zone))
+        self.assertEqual(_unlocked(korea_eve.instant), ["2027-01"])
+
+        # Date-only 1 Jan: January open, February sealed.
         new_year = resolve_clock(real, "2027-01-01", "secret", "secret", zone, name)
         self.assertTrue(year_is_open(new_year.instant, unlock, page_zone))
         self.assertEqual(_unlocked(new_year.instant), ["2027-01"])
@@ -509,24 +530,24 @@ class RenderTests(unittest.TestCase):
 
     def test_real_letters_stay_out_of_the_page_until_opened(self):
         january = next(letter for letter in LETTERS if letter["id"] == "2027-01")
-        before_korea = compose_page(
-            LETTERS, _at("2026-12-31T22:59:00"), "Asia/Singapore", "2027-01", {}, "🤍", True
+        before_open = compose_page(
+            LETTERS, _at("2026-12-30T22:59:00"), "Asia/Singapore", "2027-01", {}, "🤍", True
         )
-        self.assertNotIn(january["title"], before_korea.letter_html + before_korea.grid_html)
-        self.assertIn("Opens 1 Jan 2027 · Asia/Seoul", before_korea.grid_html)
+        self.assertNotIn(january["title"], before_open.letter_html + before_open.grid_html)
+        self.assertIn("Opens 31 Dec 2026 · Asia/Seoul", before_open.grid_html)
 
-        at_korea = compose_page(
-            LETTERS, _at("2026-12-31T23:00:00"), "Asia/Singapore", None, {}, "🤍", False
+        morning = compose_page(
+            LETTERS, _at("2026-12-31T10:00:00"), "Asia/Singapore", None, {}, "🤍", False
         )
-        self.assertEqual(at_korea.letter_html, "")
-        self.assertIn("Since 1 Jan 2027 · Asia/Seoul", at_korea.grid_html)
-        self.assertNotIn(january["title"], at_korea.grid_html)
+        self.assertEqual(morning.letter_html, "")
+        self.assertIn("Since 31 Dec 2026 · Asia/Seoul", morning.grid_html)
+        self.assertNotIn(january["title"], morning.grid_html)
 
         new_year = _at("2027-01-01T00:00:00")
         closed = compose_page(LETTERS, new_year, "Asia/Singapore", None, {}, "🤍", False)
         self.assertNotIn(january["title"], closed.grid_html)
         self.assertEqual(closed.letter_html, "")
-        self.assertIn("Since 1 Jan 2027 · Asia/Seoul", closed.grid_html)
+        self.assertIn("Since 31 Dec 2026 · Asia/Seoul", closed.grid_html)
         self.assertIn("Opens 14 Feb 2027", closed.grid_html)
         self.assertNotIn("14 Feb 2027 ·", closed.grid_html)
         self.assertIn("Opens 5 Mar 2027", closed.grid_html)

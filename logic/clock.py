@@ -2,8 +2,8 @@
 
 Preview text is read in `preview_timezone` (Asia/Singapore). That is the zone
 named on the "Previewing …" line. The year appears on `page_timezone`, so
-Korea midnight can open the page while a preview date still means Singapore
-midnight.
+a preview date still means Singapore midnight even when the page opens on
+Korea time.
 """
 
 from __future__ import annotations
