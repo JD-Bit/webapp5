@@ -96,8 +96,10 @@ class CalendarTests(unittest.TestCase):
         self.assertEqual(SETTINGS["page_timezone"], "Asia/Seoul")
         self.assertEqual(SETTINGS["default_timezone"], "Asia/Singapore")
         self.assertEqual(SETTINGS["preview_timezone"], "Asia/Singapore")
-        self.assertEqual(SETTINGS["header_image"], "assets/happy-new-year.jpg")
-        self.assertTrue((ROOT / SETTINGS["header_image"]).is_file())
+        self.assertEqual(SETTINGS["header_image"], "assets/happy-new-year.gif")
+        header_image = ROOT / SETTINGS["header_image"]
+        self.assertTrue(header_image.is_file())
+        self.assertGreater(header_image.stat().st_size, 1000)
         self.assertEqual(safe_accent(SETTINGS["accent"]), SETTINGS["accent"])
         for letter, expected in zip(LETTERS, EXPECTED):
             id_, month, label, unlock = expected
