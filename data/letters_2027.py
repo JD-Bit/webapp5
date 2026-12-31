@@ -84,6 +84,8 @@ SETTINGS = {
     "accent": "#f4efe6",
     # Sidebar icon and the mark under the headline. One place to change the year.
     "headline": "Letters for the year ahead",
+    # Picture above the headline. Leave "" to hide it.
+    "header_image": "assets/happy-new-year.gif",
     # January's letter is the welcome, so this line stays empty.
     "intro": "",
     # First moment the 2027 page appears and becomes the default year.

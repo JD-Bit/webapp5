@@ -60,6 +60,14 @@
     color: var(--accent, #f4efe6) !important;
 }
 
+.ny27-hero {
+    display: block;
+    width: min(100%, 480px);
+    height: auto;
+    margin: 0.35rem auto 0.85rem;
+    border-radius: 10px;
+}
+
 .ny27-wrap {
     max-width: 920px;
     margin: 0.4rem auto 0.2rem;
