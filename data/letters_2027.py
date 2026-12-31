@@ -15,6 +15,7 @@ that day. Leave `song` as "" and `photos` as [] to hide them.
 
 `timezone` is any IANA name. The default is Asia/Singapore.
 January is already open. There is no midnight lock on that envelope.
+Its card still says Since 1 Jan 2027, from the optional `since` date.
 February through December stay on Asia/Singapore.
 
 The page itself is already open. `page_unlock` in `page_timezone` is
@@ -60,6 +61,7 @@ def letter(
     timezone: str = "Asia/Singapore",
     song: str = "",
     photos: list | None = None,
+    since: str = "",
 ) -> dict:
     """One envelope. Edit the arguments; you don't need to touch the page code."""
     return {
@@ -72,6 +74,8 @@ def letter(
         "body": body,
         "song": song,
         "photos": [] if photos is None else list(photos),
+        # Shown on the card after it opens. Leave "" to use the unlock date.
+        "since": since,
     }
 
 
@@ -109,6 +113,8 @@ LETTERS = [
         label="A prelude",
         unlock="2026-12-31T00:00:00",
         # Already open. No midnight lock; she can open it when you tell her.
+        # The card still reads Since 1 Jan 2027.
+        since="2027-01-01T00:00:00",
         timezone="Asia/Seoul",
         title="Come back every month",
         body="""HII MY GORGEOUS AND BEAUTIFUL WIFEY, HAPPY NEW YEAR BAYY. I bet you thought I forgot about this tradition since we have been korea the past 3 weeks and have limited time to do this without you knowing hehe.

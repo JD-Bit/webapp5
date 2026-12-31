@@ -105,8 +105,10 @@ class CalendarTests(unittest.TestCase):
             self.assertEqual(letter["unlock"], unlock)
             if id_ == "2027-01":
                 self.assertEqual(letter["timezone"], "Asia/Seoul")
+                self.assertEqual(letter["since"], "2027-01-01T00:00:00")
             else:
                 self.assertEqual(letter["timezone"], "Asia/Singapore")
+                self.assertEqual(letter.get("since", ""), "")
             self.assertIsInstance(letter["song"], str)
             self.assertIsInstance(letter["photos"], list)
             self.assertTrue(letter["title"].strip())
@@ -540,14 +542,16 @@ class RenderTests(unittest.TestCase):
             LETTERS, _at("2026-12-31T10:00:00"), "Asia/Singapore", None, {}, "🤍", False
         )
         self.assertEqual(morning.letter_html, "")
-        self.assertIn("Since 31 Dec 2026 · Asia/Seoul", morning.grid_html)
+        self.assertIn("Since 1 Jan 2027 · Asia/Seoul", morning.grid_html)
+        self.assertNotIn("Since 31 Dec 2026", morning.grid_html)
         self.assertNotIn(january["title"], morning.grid_html)
 
         new_year = _at("2027-01-01T00:00:00")
         closed = compose_page(LETTERS, new_year, "Asia/Singapore", None, {}, "🤍", False)
         self.assertNotIn(january["title"], closed.grid_html)
         self.assertEqual(closed.letter_html, "")
-        self.assertIn("Since 31 Dec 2026 · Asia/Seoul", closed.grid_html)
+        self.assertIn("Since 1 Jan 2027 · Asia/Seoul", closed.grid_html)
+        self.assertNotIn("Since 31 Dec 2026", closed.grid_html)
         self.assertIn("Opens 14 Feb 2027", closed.grid_html)
         self.assertNotIn("14 Feb 2027 ·", closed.grid_html)
         self.assertIn("Opens 5 Mar 2027", closed.grid_html)
