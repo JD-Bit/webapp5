@@ -206,8 +206,15 @@ def present_one(letter: dict, now: datetime, default_tz: str) -> Envelope:
             return _sealed(id_, month, label)
         deadline = parse_local(unlock_raw, tzname)
         unlocked = now >= deadline
-        when = when_label(deadline, tzname, default_tz, unlocked)
-        iso = deadline.isoformat()
+        shown = deadline
+        since_raw = letter.get("since")
+        if unlocked and isinstance(since_raw, str) and since_raw.strip():
+            try:
+                shown = parse_local(since_raw, tzname)
+            except Exception:
+                shown = deadline
+        when = when_label(shown, tzname, default_tz, unlocked)
+        iso = shown.isoformat()
         if not unlocked:
             return Envelope(id_, month, label, when, iso, False, None, None, "", ())
         photos_raw = letter.get("photos") or []
